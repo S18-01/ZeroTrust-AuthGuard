@@ -1,4 +1,10 @@
-﻿# ZeroTrust-AuthGuard
+﻿## Live Interactive Demo
+
+[Launch ZeroTrust-AuthGuard](https://zerotrust-authguard.vercel.app)
+
+Explore synthetic identity assessments, fraud simulations and risk analytics without signing in.
+
+# ZeroTrust-AuthGuard
 
 ### Enterprise Identity Intelligence & Zero Trust Security Platform
 
@@ -262,3 +268,4 @@ Master of Engineering in Cybersecurity
 University of Maryland, College Park
 
 GitHub: https://github.com/S18-01
+
