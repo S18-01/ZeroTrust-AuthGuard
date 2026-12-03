@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { demoData, demoAssessment, addDemoEvent } from "../lib/demo.mjs";
 import { getAuth } from "../lib/auth";
 
 import {
@@ -14,6 +15,7 @@ import {
   ResponsiveContainer
 } from "recharts";
 
+const DEMO = process.env.NEXT_PUBLIC_AUTHGUARD_DEMO === "true";
 const API = "http://127.0.0.1:8025/api/v1";
 const colors = ["#34d399", "#60a5fa", "#fbbf24", "#fb7185"];
 
@@ -56,6 +58,7 @@ export default function Dashboard() {
 
   async function refresh(current) {
     setError("");
+    if (DEMO) { setData(demoData()); setResult(null); setSelected(null); return; }
 
     try {
       const me = await request("/identity/me", current.access_token);
@@ -73,6 +76,13 @@ export default function Dashboard() {
   }
 
   useEffect(() => {
+    if (DEMO) {
+      setUser({});
+      setIdentity({username: "Demo visitor", roles: []});
+      setData(demoData());
+      setLoading(false);
+      return;
+    }
     const auth = getAuth();
     const loaded = current => setUser(current);
     const expired = () => setError("Session expired. Sign out and sign in again.");
@@ -93,6 +103,14 @@ export default function Dashboard() {
   async function simulate() {
     setBusy(true);
     setError("");
+
+    if (DEMO) {
+      const assessment = demoAssessment(scenario);
+      setResult(assessment);
+      setData(previous => addDemoEvent(previous, assessment));
+      setBusy(false);
+      return;
+    }
 
     const attack = scenario === "attack";
     const suspicious = scenario === "suspicious";
@@ -185,7 +203,7 @@ export default function Dashboard() {
     {name:"Denied",value:summary.denied || 0}
   ];
 
-  const canAssess = identity?.roles?.some(role =>
+  const canAssess = DEMO || identity?.roles?.some(role =>
     ["security-analyst","identity-admin","risk-reviewer"].includes(role)
   );
 
@@ -217,7 +235,7 @@ export default function Dashboard() {
           <small>Never trust. Always verify.</small>
         </div>
 
-        <div className="sidebarFooter">SYNTHETIC LAB / V2.0</div>
+        <div className="sidebarFooter">{DEMO ? "PUBLIC DEMO / V2.0" : "SYNTHETIC LAB / V2.0"}</div>
       </aside>
 
       <main className="workspace">
@@ -230,18 +248,19 @@ export default function Dashboard() {
           <div className="toolbar">
             <span>{identity?.username || "Authenticated"}</span>
 
-            <button onClick={() => refresh(user)} aria-label="Refresh">
-              <RefreshCw size={16}/>
+            <button onClick={() => refresh(user)} aria-label={DEMO ? "Reset demo" : "Refresh"}>
+              <RefreshCw size={16}/>{DEMO && "Reset demo"}
             </button>
 
-            <button onClick={async () => {
+            {DEMO ? <a href="https://github.com/S18-01/ZeroTrust-AuthGuard" target="_blank" rel="noreferrer">Source code</a> : <button onClick={async () => {
               try { await getAuth().signoutRedirect(); } catch(e) { setError(e.message); }
             }}>
               <LogOut size={16}/> Sign out
-            </button>
+            </button>}
           </div>
         </header>
 
+        {DEMO && <div className="demoNotice"><strong>Public interactive demo</strong> · Synthetic fixtures and simulated ML outcomes only. No live authentication, database, or security enforcement. Changes reset on reload.</div>}
         {error && <div className="error">{error}</div>}
 
         <section className="hero">
@@ -285,9 +304,9 @@ export default function Dashboard() {
               <circle cx="200" cy="145" r="38" fill="#17365b" stroke="#60a5fa"/><text x="200" y="149" textAnchor="middle" fill="#e2e8f0" fontSize="12">IDENTITY</text>
             </svg>
             <div className="nodeButtons">{nodes.map(([name])=><button key={name} aria-pressed={node===name} onClick={()=>setNode(name)}>{name}</button>)}</div>
-            <div className="detail"><b>{node}</b><p>{!result?"Run an assessment to populate evidence.":node==="Behavior"?`ML anomaly: ${result.fraud.ml_anomaly?"Detected":"Not detected"}`:failed.filter(f=>f.includes(nodes.find(n=>n[0]===node)[1])).join(", ")||"No matching failed check reported. See full verification results."}</p></div>
+            <div className="detail"><b>{node}</b><p>{!result?"Run an assessment to populate evidence.":node==="Behavior"?`${DEMO ? "Simulated ML anomaly" : "ML anomaly"}: ${result.fraud.ml_anomaly?"Detected":"Not detected"}`:failed.filter(f=>f.includes(nodes.find(n=>n[0]===node)[1])).join(", ")||"No matching failed check reported. See full verification results."}</p></div>
           </article>
-          <article className="panel"><div className="sectionTitle"><ShieldCheck size={20}/><h2>Verification pipeline</h2></div><p>Actual backend evidence checks, not real document validation.</p>
+          <article className="panel"><div className="sectionTitle"><ShieldCheck size={20}/><h2>Verification pipeline</h2></div><p>{DEMO ? "Simulated evidence checks, not real document validation." : "Actual backend evidence checks, not real document validation."}</p>
           {result ? <><div className="assuranceNumber">{result.identity.assurance_score}/100</div><p>{result.identity.assurance_level}</p><div className="checks">{(Array.isArray(result.identity.checks)?result.identity.checks.map((v,i)=>[String(i+1),v]):Object.entries(result.identity.checks||{})).map(([k,v])=><div key={k}><span>{k.replaceAll("_"," ")}</span><b>{typeof v==="boolean"?(v?"PASS":"FAIL"):typeof v==="object"?JSON.stringify(v):String(v)}</b></div>)}</div><p>Failed checks: {failed.join(", ")||"None"}</p></>:<div className="empty">Awaiting security assessment</div>}</article>
         </section>
         <section className="split">
@@ -367,7 +386,7 @@ export default function Dashboard() {
                 </div>
 
                 <p>{result.identity.assurance_level}</p>
-                <p>ML anomaly: {result.fraud.ml_anomaly ? "Detected" : "Not detected"}</p>
+                <p>{DEMO ? "Simulated ML anomaly" : "ML anomaly"}: {result.fraud.ml_anomaly ? "Detected" : "Not detected"}</p>
 
                 <h3>Risk indicators</h3><div className="checks">{(result.fraud.risk_indicators||[]).map(x=><div key={x}>{x}</div>)}</div>
                 <h3>Investigation recommendations</h3><p>{result.investigation.human_approval_required?"Human approval required":"Routine monitoring"} · Advisory only</p>
@@ -386,9 +405,9 @@ export default function Dashboard() {
             <h2>Identity security event stream</h2>
           </div>
 
-          <p>Persistent PostgreSQL assessment records</p>
+          <p>{DEMO ? "Synthetic browser-only assessment records" : "Persistent PostgreSQL assessment records"}</p>
 
-          <div className="eventControls"><input aria-label="Search recent events" placeholder="Search subject, severity or decision" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter decision" value={filter} onChange={e=>setFilter(e.target.value)}>{["ALL","ALLOW","STEP_UP_MFA","MANUAL_REVIEW","DENY"].map(x=><option key={x}>{x}</option>)}</select></div><p>{events.length} matching recent records (API returns up to 100)</p>
+          <div className="eventControls"><input aria-label="Search recent events" placeholder="Search subject, severity or decision" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter decision" value={filter} onChange={e=>setFilter(e.target.value)}>{["ALL","ALLOW","STEP_UP_MFA","MANUAL_REVIEW","DENY"].map(x=><option key={x}>{x}</option>)}</select></div><p>{events.length} matching recent records {DEMO ? "(up to 100 demo records)" : "(API returns up to 100)"}</p>
           {selected && <div className="detail"><button onClick={()=>setSelected(null)}>Close details</button><h3>{selected.subject_id}</h3><p>{selected.decision} · {selected.severity} · Risk {selected.risk_score}/100</p><p>{new Date(selected.created_at).toLocaleString()}</p></div>}
           <div className="tableWrap">
             <table>
