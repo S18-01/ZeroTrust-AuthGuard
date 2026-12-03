@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: authguard-api
+  labels:
+    app: authguard-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: authguard-api
+  template:
+    metadata:
+      labels:
+        app: authguard-api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: zerotrust-authguard-api:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8025
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: authguard-api
+spec:
+  type: ClusterIP
+  selector:
+    app: authguard-api
+  ports:
+    - port: 8025
+      targetPort: 8025
