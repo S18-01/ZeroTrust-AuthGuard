@@ -1,4 +1,4 @@
-﻿# ZeroTrust-AuthGuard
+# ZeroTrust-AuthGuard
 
 **A zero-trust identity security lab: Keycloak SSO with phishing-resistant MFA, a FastAPI gateway that validates every JWT and enforces role-based access, and an ML risk engine that decides whether to allow, step up, review or deny each request.**
 
@@ -9,8 +9,8 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-### ▶ [Live interactive demo](https://zerotrust-authguard.vercel.app)
-Explore synthetic identity assessments, fraud simulations and risk analytics without signing in.
+### ▶ [Live interactive demo](https://authguard-zerotrust.vercel.app)
+Runs the real risk engine and trained Isolation Forest in your browser, no sign-in needed.
 
 <!-- Add a dashboard screenshot here once captured:
 ![ZeroTrust-AuthGuard dashboard](docs/dashboard.png)
