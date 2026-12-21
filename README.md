@@ -12,9 +12,7 @@
 ### ▶ [Live interactive demo](https://authguard-zerotrust.vercel.app)
 Runs the real risk engine and trained Isolation Forest in your browser, no sign-in needed.
 
-<!-- Add a dashboard screenshot here once captured:
-![ZeroTrust-AuthGuard dashboard](docs/dashboard.png)
--->
+[![ZeroTrust-AuthGuard live demo](docs/screenshot.jpg)](https://authguard-zerotrust.vercel.app)
 
 ---
 
