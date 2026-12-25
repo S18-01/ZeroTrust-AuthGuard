@@ -7,7 +7,6 @@
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
 ![Keycloak](https://img.shields.io/badge/IAM-Keycloak-4D4D4D)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green)
 
 ### ▶ [Live interactive demo](https://authguard-zerotrust.vercel.app)
 Runs the real risk engine and trained Isolation Forest in your browser, no sign-in needed.
@@ -130,7 +129,3 @@ Design follows [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final) (Z
 
 **Siddharth Muragundla**, M.Eng. Cybersecurity, University of Maryland, College Park
 [Portfolio](https://siddharth-muragundla.vercel.app) · [LinkedIn](https://www.linkedin.com/in/siddhum) · [GitHub](https://github.com/S18-01)
-
-## License
-
-[MIT](LICENSE)
